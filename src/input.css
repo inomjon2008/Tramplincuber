@@ -1,0 +1,170 @@
+@import "./fonts.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { @apply bg-white text-ink font-sans antialiased; }
+  ::selection { background: #FA6C1C; color: #fff; }
+  :focus-visible { outline: 2px solid #FA6C1C; outline-offset: 3px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto max-w-site px-5 sm:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-[15px] transition duration-200; }
+  .btn-brand { @apply btn bg-brand text-white hover:bg-brand-dark shadow-[0_14px_30px_-12px_rgba(250,108,28,.8)]; }
+  .btn-ink { @apply btn bg-ink text-white hover:bg-black; }
+  .btn-line { @apply btn border border-line bg-white text-ink hover:border-ink; }
+  .eyebrow { @apply inline-flex items-center gap-2.5 text-sm font-semibold text-brand; }
+  .eyebrow::before { content: ""; width: 1.6rem; height: 2px; background: currentColor; border-radius: 2px; }
+  .h2 { @apply font-display font-bold text-[2rem] sm:text-[2.6rem] lg:text-[3.1rem] leading-[1.05] tracking-[-0.035em]; }
+  .bignum { @apply font-display font-extralight leading-none tracking-[-0.06em] select-none; }
+  .card { @apply rounded-[1.75rem] border border-line bg-white; }
+  .chip { @apply inline-flex items-center rounded-full border border-line bg-soft px-3 py-1 text-xs font-semibold text-ink/80; }
+
+  /* Brend patterni */
+  .pattern-o { background-image: url(img/pattern-orange.svg); background-size: 200px 80px; }
+  .pattern-w { background-image: url(img/pattern-white.svg); background-size: 200px 80px; }
+
+  /* Tramplin belgisi shaklidagi rasm */
+  .tr-shape { clip-path: url(#tr-shape); }
+
+  /* FAQ */
+  details summary::-webkit-details-marker { display: none; }
+  details[open] { @apply border-brand/50 shadow-[0_24px_50px_-32px_rgba(250,108,28,.6)]; }
+  details[open] .faq-icon { @apply bg-brand text-white border-brand; }
+  details[open] .faq-plus { transform: rotate(45deg); }
+
+  [data-lang][aria-pressed="true"] { @apply bg-ink text-white; }
+  .fchip[aria-checked="true"], .pchip[aria-checked="true"] { @apply bg-ink text-white border-ink; }
+  .rchip[aria-checked="true"] { @apply border-brand bg-brand text-white; }
+  .opt { @apply flex w-full items-center justify-between gap-4 rounded-2xl border border-line bg-soft px-5 py-4 text-left text-[16px] font-semibold transition hover:border-ink; }
+  .opt::after { content: ""; width: 1.25rem; height: 1.25rem; border-radius: 9999px; border: 2px solid #D5D9DF; flex-shrink: 0; }
+  .opt[aria-checked="true"] { @apply border-brand bg-tint text-ink; }
+  .opt[aria-checked="true"]::after { border: 6px solid #FA6C1C; }
+  [data-dot] .dot { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-white/40 text-sm font-semibold transition; }
+  [data-dot][data-state="now"] .dot { @apply border-white bg-white text-brand; }
+  [data-dot][data-state="done"] .dot { @apply border-ink bg-ink text-white; }
+  [data-dot][data-state="todo"] { opacity: .7; }
+
+  #menu.is-open { display: flex; }
+  .sticky-cta { transition: transform .3s ease, opacity .3s ease; }
+  .sticky-cta.is-hidden { transform: translateY(160%); opacity: 0; pointer-events: none; }
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  #site-header.scrolled { @apply shadow-[0_8px_30px_-14px_rgba(1,16,28,.25)] bg-white/90; }
+
+  .zoom img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .zoom:hover img { transform: scale(1.05); }
+
+  /* ---------- Animatsiyalar ---------- */
+  .anim-up { animation: animUp .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+  @keyframes animUp { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  .anim-zoom { animation: animZoom 1.2s cubic-bezier(.2,.8,.2,1) .25s both; }
+  @keyframes animZoom { from { opacity: 0; transform: scale(.9) rotate(-2deg); } to { opacity: 1; transform: none; } }
+
+  /* Tugmadagi yaltiroq */
+  .btn-brand { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-brand::after { content: ""; position: absolute; inset: -50% auto -50% -60%; width: 40%; z-index: -1;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg);
+    animation: shine 4.5s ease-in-out infinite; }
+  @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+  /* Sarlavha ustidagi chiziq o'sib chiqadi */
+  .reveal .eyebrow::before, .reveal.eyebrow::before { width: 0; transition: width .8s cubic-bezier(.2,.8,.2,1) .25s; }
+  .reveal.in .eyebrow::before, .reveal.in.eyebrow::before { width: 1.6rem; }
+
+  /* Aylanuvchi yorqin chegara */
+  .glow-border { background: conic-gradient(from var(--ang, 0deg), #FA6C1C, #FFB27A 20%, rgba(250,108,28,.05) 40%, rgba(250,108,28,.05) 60%, #FA6C1C 80%, #FFB27A); animation: spinAng 6s linear infinite; }
+  @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes spinAng { to { --ang: 360deg; } }
+
+  /* Ro'yxatdan o'tish qadamlari almashganda */
+  #lead-form [data-step]:not([hidden]) { animation: stepIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+  /* Karta ustiga kelganda yengil ko'tarilish */
+  .card, .glass-card { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+
+  /* ---------- v11: mayda detallar ---------- */
+  /* bosilganda tugma biroz "cho'kadi" */
+  .btn:active { transform: scale(.97); }
+  .btn.is-done { @apply bg-[#1F9D55] text-white; }
+
+  /* yuborilayotganda aylanuvchi belgi */
+  .spinner { width: 1em; height: 1em; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; margin-right: .5em; vertical-align: -2px; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* xato bo'lsa maydon silkinadi */
+  .shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake { 10%,90% { transform: translateX(-1px); } 20%,80% { transform: translateX(3px); } 30%,50%,70% { transform: translateX(-6px); } 40%,60% { transform: translateX(6px); } }
+
+  /* to'g'ri to'ldirilgan maydonda yashil belgi */
+  input.is-valid { padding-right: 2.75rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F9D55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: right 1rem center; }
+
+  /* bildirishnoma */
+  .toast { @apply mb-2 flex items-center gap-3 rounded-full bg-ink py-2.5 pl-2.5 pr-5 text-sm font-semibold text-white shadow-[0_20px_40px_-12px_rgba(1,16,28,.6)]; opacity: 0; transform: translateY(-14px) scale(.96); transition: opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1); white-space: nowrap; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast-ic { @apply grid h-6 w-6 place-items-center rounded-full bg-brand text-xs; }
+  .toast-err .toast-ic { background: #E5484D; }
+
+  /* muvaffaqiyat animatsiyasi */
+  #thanks:not([hidden]) { animation: stepIn .5s cubic-bezier(.2,.8,.2,1) both; }
+  .ty-pop { animation: tyPop .6s cubic-bezier(.2,1.4,.4,1) .1s both; }
+  @keyframes tyPop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ty-check { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tyDraw .5s ease .5s forwards; }
+  @keyframes tyDraw { to { stroke-dashoffset: 0; } }
+  .ty-ring { animation: tyRing 1.6s ease-out .3s infinite; }
+  @keyframes tyRing { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+  /* menyuda faol bo'lim */
+  #menu nav a[aria-current="true"] { @apply text-ink; }
+  @media (min-width: 1024px) { #menu nav a { position: relative; } #menu nav a::after { content: ""; position: absolute; left: .75rem; right: .75rem; bottom: .2rem; height: 2px; border-radius: 2px; background: #FA6C1C; transform: scaleX(0); transition: transform .3s cubic-bezier(.2,.8,.2,1); } #menu nav a[aria-current="true"]::after, #menu nav a:hover::after { transform: scaleX(1); } }
+
+  /* mobil menyu ochilishi va burger -> X */
+  @media (max-width: 1023px) { #menu.is-open { animation: menuIn .3s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 30px 60px -30px rgba(1,16,28,.4); } }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .burger path { transition: transform .3s, opacity .2s; transform-origin: 12px 12px; }
+  .burger[aria-expanded="true"] .b1 { transform: translateY(5px) rotate(45deg); }
+  .burger[aria-expanded="true"] .b2 { opacity: 0; }
+  .burger[aria-expanded="true"] .b3 { transform: translateY(-5px) rotate(-45deg); }
+
+  /* tanlangan variantlarda belgi */
+  .opt[aria-checked="true"]::after { border: 6px solid #FA6C1C; animation: tyPop .3s ease both; }
+
+  /* cookie oynasi silliq chiqadi */
+  #cookie:not([hidden]) { animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+
+  /* yuqoriga tugmasi */
+  #to-top { transition: opacity .3s, transform .3s; }
+  .bino-img { transform-origin: 30% 35%; }
+  .bino-zoom { transform-origin: 66% 42%; }
+
+  input[aria-invalid="true"] { border-color: #E5484D !important; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+}
+
+@layer components {
+  /* ---------- Savol-javob (akkordeon) ---------- */
+  .faq-item { @apply relative overflow-hidden rounded-[1.35rem] border border-line bg-white transition-[box-shadow,border-color,transform] duration-300; }
+  .faq-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #FA6C1C; transform: scaleY(0); transform-origin: top; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .faq-item:hover { @apply border-ink/20; }
+  .faq-item.is-open { @apply border-brand/40 shadow-[0_24px_50px_-30px_rgba(250,108,28,.55)]; }
+  .faq-item.is-open::before { transform: scaleY(1); }
+  .faq-q { @apply flex w-full cursor-pointer items-center gap-5 p-5 sm:p-6; }
+  .faq-num { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft font-display text-sm font-bold text-brand transition-colors duration-300; }
+  .faq-item.is-open .faq-num { @apply bg-brand text-white; }
+  .faq-ic { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink transition-all duration-300; }
+  .faq-item.is-open .faq-ic { @apply rotate-45 border-brand bg-brand text-white; }
+  .faq-q:hover .faq-ic { @apply border-ink; }
+  .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1); }
+  .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+  .faq-text { @apply px-5 pb-6 pl-[4.75rem] sm:px-6 sm:pl-[5.25rem] text-muted leading-relaxed; opacity: 0; transform: translateY(-8px); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .faq-item.is-open .faq-text { opacity: 1; transform: none; transition-delay: .12s; }
+}
