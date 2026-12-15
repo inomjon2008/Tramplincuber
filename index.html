@@ -31,8 +31,6 @@
   <clipPath id="tr-shape" clipPathUnits="objectBoundingBox"><path d="M0.5155,0.0270 Q0.5370,0.0000 0.5639,0.0000 L0.9731,0.0000 Q1.0000,0.0000 1.0000,0.0450 L1.0000,0.2800 Q1.0000,0.3250 0.9785,0.3520 L0.4845,0.9730 Q0.4630,1.0000 0.4361,1.0000 L0.0269,1.0000 Q0.0000,1.0000 0.0000,0.9550 L0.0000,0.7200 Q0.0000,0.6750 0.0215,0.6480 Z"/></clipPath>
 </svg>
 
-<!-- KO'RISH REJIMI: serverga qo'yishdan oldin shu qatorni va pastdagi soxta "fetch" skriptini o'chiring -->
-<div class="relative z-50 bg-ink text-white/90 text-center text-[13px] font-medium py-1.5 px-4">Ko'rish rejimi — forma ishlaydi, lekin ariza AmoCRM'ga yuborilmaydi</div>
 
 <!-- ================= HEADER ================= -->
 <!-- ================= HEADER ================= -->
@@ -1033,8 +1031,6 @@ window.TRAMPLIN_CONFIG = {
 </script>
 <script src="i18n.js"></script>
 
-<!-- KO'RISH REJIMI: /api/lead so'rovini soxta javob bilan almashtiradi. Serverga qo'yishdan oldin O'CHIRING. -->
-<script>(function(){var r=window.fetch;window.fetch=function(u,o){if(String(u).indexOf('/api/lead')===0){return new Promise(function(res){setTimeout(function(){res(new Response(JSON.stringify({ok:true,crm:true}),{status:200,headers:{'Content-Type':'application/json'}}))},600)})}return r.apply(this,arguments)}})();</script>
 <script src="app.js" defer></script>
 </body>
 </html>

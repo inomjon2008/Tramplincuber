@@ -19,14 +19,18 @@ npm run dev       # o'zgarishlarni kuzatib turadi
 ```
 
 ## Serverga qo'yishdan oldin
-1. `index.html` dagi "Ko'rish rejimi" qatorini va `/api/lead` ni soxtalashtiruvchi skriptni o'chiring.
-2. `/api/lead` (AmoCRM'ga yuboruvchi backend) ishlayotganini tekshiring.
-3. `TRAMPLIN_CONFIG` ga analitika ID'larini yozing.
+1. Vercel Project Environment Variables bo'limida `BOT_TOKEN` va `CHAT_ID` ni Production uchun saqlang. Tokenni GitHub'ga yuklamang.
+2. Botga `/start` yuboring (guruh uchun botni guruhga qo'shing va yozish huquqini bering).
+3. GitHub'ga push qiling va Vercel yangi Production deploy'ni tugatganini tekshiring. `GET /api/lead` 405 JSON qaytarishi kerak.
+4. Saytdagi 5 qadamli formani yakunlab, botga xabar kelishini tekshiring. Qisqa formalar telefonni asosiy formaga o'tkazadi, alohida lid yubormaydi.
+5. `TRAMPLIN_CONFIG` ga analitika ID'larini yozish ixtiyoriy.
+
+API xatolari: `CONFIG_MISSING` — Vercel sozlamalari; `TELEGRAM_REJECTED` — token, chat ID yoki bot huquqlari; `TELEGRAM_UNAVAILABLE` — Telegram bilan aloqa. Vercel Logs'da xavfsiz diagnostika mavjud.
 
 ## v6: ro'yxatdan o'tish
 - Har bir bo'lim ostida qisqa forma (telefon + hudud). Bosilganda pastdagi bosqichma-bosqich formaga o'tadi, raqam va hudud avtomatik to'ldiriladi.
 - Bosqichli forma 5 qadam: ism → telefon → hudud → format → daraja.
-- `/api/lead` ga yuboriladigan ma'lumotda yangi maydonlar bor: `region` va `level`. Backend'da ularni AmoCRM maydonlariga ulang.
+- `/api/lead` ga yuboriladigan ma'lumotda yangi maydonlar bor: `region` va `level`. Telegram xabarida ikkala maydon ham ko'rsatiladi.
 - "Ustozlar" bo'limidagi "Ism Familiya" va rasmlarni haqiqiy ustozlar bilan almashtiring (index.html'da izoh bor).
 
 ## v7
