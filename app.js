@@ -261,7 +261,7 @@
   }
   function initFormatButtons() {
     var select = document.getElementById("f-format");
-    document.querySelectorAll("[data-format]").forEach(function (a) {
+    document.querySelectorAll("a[data-format]").forEach(function (a) {
       a.addEventListener("click", function () { if (select) select.value = a.getAttribute("data-format"); });
     });
   }
@@ -334,6 +334,8 @@
     return "ev-" + Date.now() + "-" + Math.random().toString(16).slice(2);
   }
 
+  var checkSteps = null; // initWizard to'ldiradi: barcha qadamlar tanlanganini tekshiradi
+
   function initForm() {
     var form = document.getElementById("lead-form");
     if (!form) return;
@@ -371,6 +373,7 @@
       setInvalid(phone, errPhone, badPhone);
       if (badName) { name.focus(); return; }
       if (badPhone) { phone.focus(); return; }
+      if (checkSteps && !checkSteps()) return;
 
       var eventId = uuid();
       var payload = {
@@ -433,7 +436,7 @@
     document.querySelectorAll(".fchip").forEach(function (c) {
       c.addEventListener("click", function () { setFormat(c.getAttribute("data-value")); });
     });
-    document.querySelectorAll("[data-format]").forEach(function (a) {
+    document.querySelectorAll("a[data-format]").forEach(function (a) {
       a.addEventListener("click", function () { setFormat(a.getAttribute("data-format")); });
     });
   }
@@ -477,7 +480,11 @@
         if (show) { errPhone.hidden = !badP; phoneEl.setAttribute("aria-invalid", String(badP)); if (badP) { shake(phoneEl); phoneEl.focus(); } }
         return !badP;
       }
-      return true;
+      // hudud, format, daraja — tanlash majburiy
+      var field = document.getElementById("f-" + k), errPick = document.getElementById("err-" + k);
+      var badPick = !!field && !field.value;
+      if (show && errPick) { errPick.hidden = !badPick; if (badPick) shake(steps[i].querySelector('[role="radiogroup"]')); }
+      return !badPick;
     }
     function go(i) {
       cur = Math.max(0, Math.min(steps.length - 1, i));
@@ -492,6 +499,10 @@
       var inp = steps[cur].querySelector("input:not([type=hidden]), select");
       if (inp && document.activeElement && form.contains(document.activeElement)) setTimeout(function () { inp.focus(); }, 30);
     }
+    checkSteps = function () {
+      for (var i = 0; i < steps.length; i++) if (!valid(i, false)) { if (i !== cur) go(i); valid(i, true); return false; }
+      return true;
+    };
     var skip = {};
     function forward() {
       if (!valid(cur, true)) return;
@@ -515,7 +526,10 @@
         var target = document.getElementById(b.getAttribute("data-pick"));
         if (target) target.value = b.getAttribute("data-value");
         b.parentNode.querySelectorAll("[data-pick]").forEach(function (o) { o.setAttribute("aria-checked", String(o === b)); });
-        if (cur < steps.length - 1) setTimeout(forward, 180);
+        var at = cur, errPick = document.getElementById("err-" + steps[at].getAttribute("data-step"));
+        if (errPick) errPick.hidden = true;
+        // ikki marta bosilsa ham faqat bitta qadam o'tadi
+        if (at < steps.length - 1) setTimeout(function () { if (cur === at) forward(); }, 180);
       });
     });
     // har bo'lim ostidagi qisqa formalar

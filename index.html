@@ -884,17 +884,19 @@
                 <button type="button" class="opt pchip" role="radio" aria-checked="false" data-pick="f-region" data-value="Toshkent viloyati"><span data-i18n="reg.r2">Toshkent viloyati</span></button>
                 <button type="button" class="opt pchip" role="radio" aria-checked="false" data-pick="f-region" data-value="Boshqa viloyat"><span data-i18n="reg.r3">Boshqa viloyat</span></button>
               </div>
+              <p class="mt-2 text-sm font-semibold text-[#E5484D]" id="err-region" role="alert" hidden data-i18n="form.errPick">Davom etish uchun variantlardan birini tanlang.</p>
               <input type="hidden" id="f-region" name="region" value="">
             </div>
             <div data-step="format" hidden>
               <p class="font-display text-2xl font-bold tracking-tight" data-i18n="wiz.q4">Qaysi format qulay?</p>
               <div class="mt-5 grid gap-2.5" role="radiogroup" aria-label="Format">
-                <button type="button" class="opt fchip" role="radio" aria-checked="true" data-pick="f-format" data-value="Offline"><span data-i18n="form.optOff">Offline, Toshkent, 9 oy</span></button>
+                <button type="button" class="opt fchip" role="radio" aria-checked="false" data-pick="f-format" data-value="Offline"><span data-i18n="form.optOff">Offline, Toshkent, 9 oy</span></button>
                 <button type="button" class="opt fchip" role="radio" aria-checked="false" data-pick="f-format" data-value="Online"><span data-i18n="form.optOn">Online, istalgan shahardan</span></button>
                 <button type="button" class="opt fchip" role="radio" aria-checked="false" data-pick="f-format" data-value="Maslahat kerak"><span data-i18n="form.optHelp">Hali bilmayman, maslahat kerak</span></button>
               </div>
+              <p class="mt-2 text-sm font-semibold text-[#E5484D]" id="err-format" role="alert" hidden data-i18n="form.errPick">Davom etish uchun variantlardan birini tanlang.</p>
               <select id="f-format" name="format" class="hidden" aria-hidden="true" tabindex="-1">
-                <option value="Offline">Offline</option><option value="Online">Online</option><option value="Maslahat kerak">Maslahat kerak</option>
+                <option value="" selected></option><option value="Offline">Offline</option><option value="Online">Online</option><option value="Maslahat kerak">Maslahat kerak</option>
               </select>
             </div>
             <div data-step="level" hidden>
@@ -904,6 +906,7 @@
                 <button type="button" class="opt pchip" role="radio" aria-checked="false" data-pick="f-level" data-value="Biroz bilaman"><span data-i18n="wiz.l2">Biroz bilaman (kompyuter, internet)</span></button>
                 <button type="button" class="opt pchip" role="radio" aria-checked="false" data-pick="f-level" data-value="IT da ishlayman"><span data-i18n="wiz.l3">IT'da ishlayman yoki o'qiyman</span></button>
               </div>
+              <p class="mt-2 text-sm font-semibold text-[#E5484D]" id="err-level" role="alert" hidden data-i18n="form.errPick">Davom etish uchun variantlardan birini tanlang.</p>
               <input type="hidden" id="f-level" name="level" value="">
               <input type="hidden" id="f-source" name="source" value="wizard">
             </div>

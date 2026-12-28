@@ -37,22 +37,36 @@ module.exports = async function (req, res) {
       });
     }
 
-    const val = (v) => String(v || "-")
-      .replace(/[\r\n]+/g, " ")
-      .slice(0, 200);
+    // Matnni tozalash va Telegram HTML uchun xavfsiz qilish
+    const val = (v) => (String(v || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 200) || "Ko'rsatilmagan")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    const SOURCES = {
+      hero: "Bosh sahifa",
+      terminal: "Terminal bloki",
+      program: "To'liq dasturni olish",
+      calculator: "Bo'lib to'lash kalkulyatori",
+      wizard: "Asosiy forma"
+    };
+
+    const LINE = "━━━━━━━━━━━━━━━";
 
     const text = [
-      "🚀 TRAMPLIN | YANGI LID",
-      "",
-      `👤 Ismi: ${val(data.name)}`,
-      `📞 Telefon: +${phone}`,
-      `📍 Hudud: ${val(data.region)}`,
-      `🎓 Format: ${val(data.format)}`,
-      `💻 Daraja: ${val(data.level)}`,
-      "",
-      `🕐 Vaqt: ${new Date().toLocaleString("uz-UZ", {
-        timeZone: "Asia/Tashkent"
-      })}`
+      "🚀 <b>YANGI ARIZA</b>",
+      "Tramplin | Kiberxavfsizlik kursi",
+      LINE,
+      `👤 <b>Ism:</b> ${val(data.name)}`,
+      `📞 <b>Telefon:</b> +${phone}`,
+      `📍 <b>Hudud:</b> ${val(data.region)}`,
+      `🎓 <b>Format:</b> ${val(data.format)}`,
+      `💻 <b>Daraja:</b> ${val(data.level)}`,
+      LINE,
+      `📝 <b>Forma:</b> ${val(SOURCES[data.source] || data.source)}`
     ].join("\n");
 
     // Shaxsiy Telegram va xodimlar guruhi
@@ -72,7 +86,8 @@ module.exports = async function (req, res) {
             },
             body: JSON.stringify({
               chat_id: id,
-              text: text
+              text: text,
+              parse_mode: "HTML"
             }),
             signal: AbortSignal.timeout(8000)
           }
