@@ -1,14 +1,55 @@
+// Telegram API ga so'rov. Token hech qachon log yoki javobga chiqmaydi.
+async function telegram(token, method, body) {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000)
+    });
+    return await response.json();
+  } catch (error) {
+    return { ok: false, description: "TELEGRAM_UNAVAILABLE" };
+  }
+}
+
+async function sendMessage(token, id, text) {
+  let chat = id;
+  let result = await telegram(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+
+  // Guruh superguruhga aylangan bo'lsa, Telegram yangi ID ni aytadi
+  const moved = result.parameters && result.parameters.migrate_to_chat_id;
+  if (!result.ok && moved) {
+    chat = moved;
+    result = await telegram(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  }
+  return result;
+}
 
 module.exports = async function (req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false });
-  }
-
   const TOKEN = (process.env.BOT_TOKEN || "").trim();
   const CHAT_ID = (process.env.CHAT_ID || "").trim();
   const GROUP_CHAT_ID = (process.env.GROUP_CHAT_ID || "").trim();
 
-  if (!TOKEN || !CHAT_ID || !GROUP_CHAT_ID) {
+  // Diagnostika: /api/lead?check=1 — xabar yubormaydi, ID va tokenni ko'rsatmaydi
+  if (req.method === "GET" && req.query && req.query.check === "1") {
+    const look = async (id) => {
+      if (!TOKEN) return "BOT_TOKEN yo'q";
+      if (!id) return "ID sozlanmagan";
+      const result = await telegram(TOKEN, "getChat", { chat_id: id });
+      return result.ok ? "ok" : result.description || "xato";
+    };
+    const [personal, group] = await Promise.all([look(CHAT_ID), look(GROUP_CHAT_ID)]);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ personal, group });
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false });
+  }
+
+  // Bittasi sozlanmagan bo'lsa ham, ariza ikkinchisiga boradi
+  if (!TOKEN || (!CHAT_ID && !GROUP_CHAT_ID)) {
     return res.status(500).json({
       ok: false,
       error: "CONFIG_MISSING"
@@ -73,46 +114,20 @@ module.exports = async function (req, res) {
     const chatIds = [...new Set([
       CHAT_ID,
       GROUP_CHAT_ID
-    ])];
+    ].filter(Boolean))];
 
-    const results = await Promise.allSettled(
-      chatIds.map(async (id) => {
-        const response = await fetch(
-          `https://api.telegram.org/bot${TOKEN}/sendMessage`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              chat_id: id,
-              text: text,
-              parse_mode: "HTML"
-            }),
-            signal: AbortSignal.timeout(8000)
-          }
-        );
+    const results = await Promise.all(chatIds.map(async (id) => {
+      const result = await sendMessage(TOKEN, id, text);
+      if (!result.ok) {
+        console.error("Telegram error", {
+          destination: id === GROUP_CHAT_ID ? "group" : "personal",
+          reason: result.description
+        });
+      }
+      return result.ok;
+    }));
 
-        const result = await response.json();
-
-        if (!response.ok || !result.ok) {
-          console.error("Telegram error", {
-            destination: id === GROUP_CHAT_ID
-              ? "group"
-              : "personal",
-            status: response.status
-          });
-
-          throw new Error("TELEGRAM_REJECTED");
-        }
-
-        return true;
-      })
-    );
-
-    const sent = results.filter(
-      r => r.status === "fulfilled"
-    ).length;
+    const sent = results.filter(Boolean).length;
 
     return res.status(sent > 0 ? 200 : 502).json({
       ok: sent > 0,
