@@ -45,7 +45,10 @@ module.exports = async function (req, res) {
       const member = chat.type === "private" || !me.id
         ? null
         : await telegram(TOKEN, "getChatMember", { chat_id: id, user_id: me.id });
+      // "yozmoqda..." belgisi: xabar qoldirmaydi, lekin yozish huquqini tekshiradi
+      const action = await telegram(TOKEN, "sendChatAction", { chat_id: id, action: "typing" });
       return {
+        canSend: action.ok ? true : action.description || false,
         type: chat.type,
         name: mask(chat.title || chat.first_name),
         bot: member ? (member.result || {}).status || member.description : undefined
