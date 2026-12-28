@@ -28,20 +28,25 @@ async function sendMessage(token, id, text) {
 
 module.exports = async function (req, res) {
   const TOKEN = (process.env.BOT_TOKEN || "").trim();
-  const CHAT_ID = (process.env.CHAT_ID || "").trim();
-  const GROUP_CHAT_ID = (process.env.GROUP_CHAT_ID || "").trim();
+  // Har birida vergul bilan bir nechta ID yozish mumkin: -100111,-100222
+  const ids = (value) => String(value || "").split(/[\s,;]+/).filter(Boolean);
+  const CHAT_IDS = ids(process.env.CHAT_ID);
+  const GROUP_CHAT_IDS = ids(process.env.GROUP_CHAT_ID);
 
   // Diagnostika: /api/lead?check=1 — xabar yubormaydi, ID va tokenni ko'rsatmaydi
   if (req.method === "GET" && req.query && req.query.check === "1") {
     const look = async (id) => {
-      if (!TOKEN) return "BOT_TOKEN yo'q";
-      if (!id) return "ID sozlanmagan";
       const result = await telegram(TOKEN, "getChat", { chat_id: id });
-      return result.ok ? "ok" : result.description || "xato";
+      return result.ok ? `ok (${(result.result || {}).type})` : result.description || "xato";
     };
-    const [personal, group] = await Promise.all([look(CHAT_ID), look(GROUP_CHAT_ID)]);
+    if (!TOKEN) return res.status(200).json({ error: "BOT_TOKEN yo'q" });
+    const [personal, group] = await Promise.all([
+      Promise.all(CHAT_IDS.map(look)),
+      Promise.all(GROUP_CHAT_IDS.map(look))
+    ]);
+    const same = CHAT_IDS.some((id) => GROUP_CHAT_IDS.includes(id));
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ personal, group });
+    return res.status(200).json({ personal, group, same });
   }
 
   if (req.method !== "POST") {
@@ -49,7 +54,7 @@ module.exports = async function (req, res) {
   }
 
   // Bittasi sozlanmagan bo'lsa ham, ariza ikkinchisiga boradi
-  if (!TOKEN || (!CHAT_ID && !GROUP_CHAT_ID)) {
+  if (!TOKEN || (!CHAT_IDS.length && !GROUP_CHAT_IDS.length)) {
     return res.status(500).json({
       ok: false,
       error: "CONFIG_MISSING"
@@ -111,16 +116,13 @@ module.exports = async function (req, res) {
     ].join("\n");
 
     // Shaxsiy Telegram va xodimlar guruhi
-    const chatIds = [...new Set([
-      CHAT_ID,
-      GROUP_CHAT_ID
-    ].filter(Boolean))];
+    const chatIds = [...new Set([...CHAT_IDS, ...GROUP_CHAT_IDS])];
 
     const results = await Promise.all(chatIds.map(async (id) => {
       const result = await sendMessage(TOKEN, id, text);
       if (!result.ok) {
         console.error("Telegram error", {
-          destination: id === GROUP_CHAT_ID ? "group" : "personal",
+          destination: GROUP_CHAT_IDS.includes(id) ? "group" : "personal",
           reason: result.description
         });
       }
