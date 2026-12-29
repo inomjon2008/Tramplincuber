@@ -168,3 +168,15 @@
   .faq-text { @apply px-5 pb-6 pl-[4.75rem] sm:px-6 sm:pl-[5.25rem] text-muted leading-relaxed; opacity: 0; transform: translateY(-8px); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
   .faq-item.is-open .faq-text { opacity: 1; transform: none; transition-delay: .12s; }
 }
+
+@layer components {
+  /* Telefonda modul kartalari ixcham: rasm chapda, matn o'ngda */
+  @media (max-width: 639px) {
+    .mod { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: stretch; }
+    .mod > :first-child { height: auto; min-height: 7rem; }
+    .mod > :first-child > .bignum { left: .6rem; top: .4rem; font-size: 2.1rem; }
+    .mod > :first-child > :not(.bignum) { transform: scale(.52); margin-inline: -4rem; margin-top: 1.4rem; }
+    .mod > :last-child { padding: .35rem .25rem .35rem 1rem; }
+    .mod .chip { padding: .15rem .55rem; }
+  }
+}

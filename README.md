@@ -64,3 +64,9 @@ API xatolari: `CONFIG_MISSING` — Vercel sozlamalari; `TELEGRAM_REJECTED` — t
 ## v14
 - Xaritadagi belgida Tramplin logotipi to'g'ri shaklga keltirildi.
 - "hakerlardan" -> "xakerlardan" (imlo bir xil bo'ldi).
+
+## v8
+- Telefon so'raydigan formalar uchta qoldi: bosh qism, "To'liq dasturni olish" va asosiy forma. Kalkulyator tugmasi asosiy formaga olib boradi (Online format va muddat tanlangan holda).
+- "Ustozlar" bo'limi `hidden`: haqiqiy ism va rasmlar qo'yilgach, index.html'da `hidden` ni o'chiring.
+- `og.jpg` — havola ulashilganda chiqadigan rasm.
+- `/api/lead?check=1` diagnostikasi olib tashlandi.

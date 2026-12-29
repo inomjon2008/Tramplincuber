@@ -270,7 +270,7 @@
     if (!box || !ok) return;
     if (safe(function () { return localStorage.getItem("tr_cookie_ok"); })) return;
     // Birinchi ekranda formani to'smasligi uchun foydalanuvchi pastga tushgandan keyin chiqadi
-    function show() { if (window.scrollY > 400) { box.hidden = false; window.removeEventListener("scroll", show); } }
+    function show() { if (window.scrollY > window.innerHeight * 1.3) { box.hidden = false; window.removeEventListener("scroll", show); } }
     window.addEventListener("scroll", show, { passive: true }); show();
     ok.addEventListener("click", function () { safe(function () { localStorage.setItem("tr_cookie_ok", "1"); }); box.hidden = true; });
   }
@@ -549,29 +549,21 @@
       });
     });
 
-    // terminal blokidagi hudud tugmalari
-    document.querySelectorAll(".rchip").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var f = b.closest("form"), h = f.querySelector(".q-region");
-        if (h) h.value = b.getAttribute("data-value");
-        f.querySelectorAll(".rchip").forEach(function (o) { o.setAttribute("aria-checked", String(o === b)); });
-      });
-    });
-
     // har bo'limdagi qisqa formalar (har biri o'z ko'rinishida)
     document.querySelectorAll(".quick").forEach(function (q) {
       var ph = q.querySelector(".q-phone"), rg = q.querySelector(".q-region"), err = q.querySelector(".q-err");
+      if (ph) {
       ph.addEventListener("focus", function () { if (!ph.value) ph.value = "+998 "; });
       ph.addEventListener("blur", function () { if (phoneDigits(ph.value).length === 0) ph.value = ""; });
       ph.addEventListener("input", function () { ph.value = formatPhone(phoneDigits(ph.value)); if (err) err.hidden = true; });
+      }
       q.addEventListener("submit", function (e) {
         e.preventDefault();
-        if (phoneDigits(ph.value).length !== 9) { if (err) err.hidden = false; ph.setAttribute("aria-invalid", "true"); shake(ph); ph.focus(); return; }
+        if (ph && phoneDigits(ph.value).length !== 9) { if (err) err.hidden = false; ph.setAttribute("aria-invalid", "true"); shake(ph); ph.focus(); return; }
         var qb = q.querySelector('button[type="submit"]');
-        if (qb && !qb.dataset.html) { qb.dataset.html = qb.innerHTML; qb.innerHTML = "✓ " + (t("toast.saved") || "Saqlandi"); qb.classList.add("is-done"); setTimeout(function () { qb.innerHTML = qb.dataset.html; delete qb.dataset.html; qb.classList.remove("is-done"); }, 2200); }
-        toast(t("toast.phone") || "Raqamingiz saqlandi — yana bir-ikki savol qoldi");
-        ph.removeAttribute("aria-invalid");
-        phoneEl.value = ph.value; skip.phone = true;
+        if (ph && qb && !qb.dataset.html) { qb.dataset.html = qb.innerHTML; qb.innerHTML = "✓ " + (t("toast.saved") || "Saqlandi"); qb.classList.add("is-done"); setTimeout(function () { qb.innerHTML = qb.dataset.html; delete qb.dataset.html; qb.classList.remove("is-done"); }, 2200); }
+        if (ph) toast(t("toast.phone") || "Raqamingiz saqlandi — yana bir-ikki savol qoldi");
+        if (ph) { ph.removeAttribute("aria-invalid"); phoneEl.value = ph.value; skip.phone = true; }
         if (rg && rg.value) {
           document.getElementById("f-region").value = rg.value; skip.region = true;
           form.querySelectorAll('[data-pick="f-region"]').forEach(function (o) { o.setAttribute("aria-checked", String(o.getAttribute("data-value") === rg.value)); });
@@ -586,7 +578,7 @@
         track("QuickForm", { source: src ? src.value : "" });
         document.getElementById("royxat").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
         go(0);
-        var note = document.getElementById("wiz-note"); if (note) note.hidden = false;
+        var note = document.getElementById("wiz-note"); if (note && ph) note.hidden = false;
         setTimeout(function () { nameEl.focus({ preventScroll: true }); }, 600);
       });
     });
